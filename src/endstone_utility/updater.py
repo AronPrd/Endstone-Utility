@@ -14,6 +14,21 @@ PURPLE = "\033[35m"
 RESET = "\033[0m"
 
 
+def _version_tuple(version):
+    parts = []
+    for chunk in str(version).lstrip("v").split("."):
+        digits = ""
+        for char in chunk:
+            if char.isdigit():
+                digits += char
+            else:
+                break
+        parts.append(int(digits) if digits else 0)
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts[:3])
+
+
 def _latest_release():
     request = urllib.request.Request(
         f"https://api.github.com/repos/{REPO}/releases/latest",
@@ -51,8 +66,9 @@ def run_auto_update():
     try:
         release = _latest_release()
         tag = str(release.get("tag_name", "")).lstrip("v")
-        if tag == endstone_utility.__version__:
-            print(PURPLE + "[Utility] Deja a jour (v" + endstone_utility.__version__ + ")" + RESET, flush=True)
+        current = endstone_utility.__version__
+        if _version_tuple(tag) <= _version_tuple(current):
+            print(PURPLE + "[Utility] Deja a jour (v" + current + ")" + RESET, flush=True)
             return
 
         asset = next(
