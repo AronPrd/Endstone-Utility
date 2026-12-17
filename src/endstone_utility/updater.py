@@ -9,7 +9,7 @@ import urllib.request
 
 import endstone_utility
 
-REPO = "ObiDev-Studios/Endstone-Utility"
+REPO = "AronPrd/Endstone-Utility"
 WHEEL_PREFIX = "endstone_utility-"
 PLUGINS_DIR = os.path.join(os.getcwd(), "plugins")
 PURPLE = "\033[35m"
