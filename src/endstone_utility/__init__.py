@@ -1,7 +1,6 @@
 """Utility - plugin unique regroupant Pads, Warps, Spawn, Alias/SVS et Regions."""
 
 from endstone.event import event_handler
-from endstone.plugin import Plugin
 
 from endstone_utility.updater import run_auto_update
 from endstone_utility.pads import PadLeviPlugin
@@ -10,7 +9,7 @@ from endstone_utility.spawn import SpawnPlugin
 from endstone_utility.aliases import OmniAliasPlugin
 from endstone_utility.regions import RegionsPlugin
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 
 _BASE_CLASSES = (
     PadLeviPlugin,

@@ -1,23 +1,47 @@
-name: Release
+name: Build and release
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - run: pip install build
-      - run: python -m build --wheel
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.whl
+          python-version: '3.11'
+
+      - name: Installer les outils
+        run: |
+          python -m pip install --upgrade pip
+          pip install build
+
+      - name: Verifier la syntaxe Python
+        run: python -m compileall -q src/endstone_utility
+
+      - name: Construire le wheel
+        run: python -m build
+
+      - name: Creer le zip source
+        run: git archive --format=zip --output=dist/endstone-utility-1.0.0-source.zip HEAD
+
+      - name: Publier la release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "La release v1.0.0 existe deja."
+            exit 0
+          fi
+          gh release create v1.0.0 dist/*.whl dist/endstone-utility-1.0.0-source.zip \
+            --title "Utility v1.0.0" \
+            --notes "Premiere version stable du plugin Utility : pads, warps, spawn, alias/SVS et regions."
