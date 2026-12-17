@@ -3,12 +3,7 @@ name: Import legacy sources
 on:
   push:
     branches: [main]
-    paths:
-      - 'Pads.py'
-      - 'warps.py'
-      - 'spawn_plugin.py'
-      - 'pluginalias.py'
-      - 'rg.py'
+  workflow_dispatch:
 
 permissions:
   contents: write
