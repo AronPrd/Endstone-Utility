@@ -11,6 +11,8 @@ import endstone_utility
 REPO = "ObiDev-Studios/Endstone-Utility"
 WHEEL_PREFIX = "endstone_utility-"
 PLUGINS_DIR = os.path.join(os.getcwd(), "plugins")
+PURPLE = "\033[35m"
+RESET = "\033[0m"
 
 
 def _latest_release():
@@ -51,7 +53,7 @@ def run_auto_update():
         release = _latest_release()
         tag = str(release.get("tag_name", "")).lstrip("v")
         if tag == endstone_utility.__version__:
-            print("[Utility] Deja a jour (v" + endstone_utility.__version__ + ")", flush=True)
+            print(PURPLE + "[Utility] Deja a jour (v" + endstone_utility.__version__ + ")" + RESET, flush=True)
             return
 
         asset = next(
@@ -59,7 +61,7 @@ def run_auto_update():
             None,
         )
         if asset is None:
-            print("[Utility] Aucun .whl dans la derniere release", flush=True)
+            print(PURPLE + "[Utility] Aucun .whl dans la derniere release" + RESET, flush=True)
             return
 
         os.makedirs(PLUGINS_DIR, exist_ok=True)
@@ -79,9 +81,9 @@ def run_auto_update():
         atexit.register(_cleanup_old_install)
 
         print(
-            "[Utility] Mise a jour telechargee : " + asset["name"]
-            + " (ancienne installation nettoyee a l'arret, redemarre deux fois)",
+            PURPLE + "[Utility] Mise a jour telechargee : " + asset["name"]
+            + " (ancienne installation nettoyee a l'arret, redemarre deux fois)" + RESET,
             flush=True,
         )
     except Exception as error:
-        print("[Utility] Mise a jour ignoree : " + str(error), flush=True)
+        print(PURPLE + "[Utility] Mise a jour ignoree : " + str(error) + RESET, flush=True)

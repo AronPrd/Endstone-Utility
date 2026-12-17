@@ -25,44 +25,39 @@ jobs:
           python -m pip install --upgrade pip
           pip install build
 
-      - name: Nettoyer et corriger les modules
+      - name: Nettoyer les logs internes
         run: |
           python - <<'PY'
+          import re
           from pathlib import Path
 
-          log_patterns = (
+          phrases = (
               "PadLevi activé",
+              "Warps: chargement du plugin",
               "warp(s) charge(s)",
               "[Spawn] Plugin enabled",
               "OmniAlias est en cours d'activation",
               "OmniAlias activé avec succès",
+              "Régions : chargement du plugin",
+              "Régions activé",
           )
-          for name in ("pads.py", "warps.py", "spawn.py", "aliases.py"):
+
+          for name in ("pads.py", "warps.py", "spawn.py", "aliases.py", "regions.py"):
               path = Path("src/endstone_utility") / name
               if not path.exists():
                   continue
-              lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-              kept = [line for line in lines if not any(p in line for p in log_patterns)]
-              path.write_text("".join(kept), encoding="utf-8")
-
-          aliases = Path("src/endstone_utility/aliases.py")
-          if aliases.exists():
-              text = aliases.read_text(encoding="utf-8")
-              text = text.replace(
-                  "self.signs = {eval(k): v for k, v in raw_signs.items()}",
-                  "self.signs = {ast.literal_eval(k): v for k, v in raw_signs.items()}",
-              )
-              if "import ast" not in text:
-                  text = text.replace("import json", "import ast\nimport json", 1)
-              text = text.replace(
-                  "self.signs[pos_key] = dict(self.DEFAULT_SIGN_DATA)",
-                  "self.signs[pos_key] = json.loads(json.dumps(self.DEFAULT_SIGN_DATA))",
-              )
-              text = text.replace(
-                  "content = args[2] if len(args) > 2 else None",
-                  "content = \" \".join(args[2:]) if len(args) > 2 else None",
-              )
-              aliases.write_text(text, encoding="utf-8")
+              text = path.read_text(encoding="utf-8")
+              for phrase in phrases:
+                  pattern = re.compile(
+                      r'self\.logger\.info\(\s*(?:f)?(["\'])(?:(?!\1).)*?'
+                      + re.escape(phrase)
+                      + r'(?:(?!\1).)*?\1\s*\)',
+                      re.S,
+                  )
+                  text = pattern.sub("", text)
+              if name == "warps.py":
+                  text = text.replace("WarpAction", "str")
+              path.write_text(text, encoding="utf-8")
           PY
 
       - name: Verifier la syntaxe Python
@@ -103,4 +98,4 @@ jobs:
           gh release create "$TAG" dist/*.whl dist/endstone-utility-${{ steps.version.outputs.value }}-source.zip \
             --title "Utility $TAG" \
             $FLAGS \
-            --notes "Utility $TAG : build automatique. Les prereleases ne sont pas installees par l'auto-update."
+            --notes "Utility $TAG : logs nettoyes, messages violets et correctifs."
