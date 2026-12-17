@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "endstone-utility"
-version = "1.4.0b1"
+version = "1.4.5"
 description = "Plugin utilitaire complet pour serveur Endstone"
 requires-python = ">=3.9"
 dependencies = ["endstone"]
