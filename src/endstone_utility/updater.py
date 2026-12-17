@@ -1,6 +1,9 @@
+import atexit
 import glob
 import json
 import os
+import shutil
+import sys
 import urllib.request
 
 import endstone_utility
@@ -20,6 +23,27 @@ def _latest_release():
     )
     with urllib.request.urlopen(request, timeout=15) as response:
         return json.load(response)
+
+
+def _site_packages():
+    version = f"python{sys.version_info.major}.{sys.version_info.minor}"
+    return os.path.join(PLUGINS_DIR, ".local", "lib", version, "site-packages")
+
+
+def _cleanup_old_install():
+    site_packages = _site_packages()
+    if os.path.basename(site_packages) != "site-packages":
+        return
+    if not os.path.isdir(site_packages):
+        return
+
+    package = os.path.join(site_packages, "endstone_utility")
+    if os.path.isdir(package):
+        shutil.rmtree(package, ignore_errors=True)
+
+    for pattern in ("endstone_utility-*.dist-info", "endstone_utility-*.egg-info"):
+        for path in glob.glob(os.path.join(site_packages, pattern)):
+            shutil.rmtree(path, ignore_errors=True)
 
 
 def run_auto_update():
@@ -52,9 +76,11 @@ def run_auto_update():
                 os.remove(old)
         os.replace(temp, target)
 
+        atexit.register(_cleanup_old_install)
+
         print(
             "[Utility] Mise a jour telechargee : " + asset["name"]
-            + " (redemarre le serveur pour l'appliquer)",
+            + " (ancienne installation nettoyee a l'arret, redemarre deux fois)",
             flush=True,
         )
     except Exception as error:
