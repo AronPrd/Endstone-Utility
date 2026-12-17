@@ -14,10 +14,3 @@ utility = "endstone_utility:UtilityPlugin"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/endstone_utility"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"Pads.py" = "endstone_utility/pads.py"
-"warps.py" = "endstone_utility/warps.py"
-"spawn_plugin.py" = "endstone_utility/spawn.py"
-"pluginalias.py" = "endstone_utility/aliases.py"
-"rg.py" = "endstone_utility/regions.py"
