@@ -9,14 +9,14 @@ from endstone.event import (
     event_handler,
 )
 
-from endstone_utility.updater import run_auto_update
+from endstone_utility.updater import run_auto_update, start_background_updater
 from endstone_utility.pads import PadLeviPlugin
 from endstone_utility.warps import WarpsPlugin
 from endstone_utility.spawn import SpawnPlugin
 from endstone_utility.aliases import OmniAliasPlugin
 from endstone_utility.regions import RegionsPlugin
 
-__version__ = "1.1.4"
+__version__ = "1.1.5"
 
 YELLOW = "\033[33m"
 GREEN = "\033[32m"
@@ -77,6 +77,7 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
             self.register_events = real_register_events
 
         self.register_events(self)
+        start_background_updater()
         self.logger.info(f"{GREEN}[Utility] Active avec succes (v{__version__}).{RESET}")
 
     def on_disable(self) -> None:

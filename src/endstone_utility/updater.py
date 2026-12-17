@@ -3,6 +3,8 @@ import json
 import os
 import shutil
 import sys
+import threading
+import time
 import urllib.request
 
 import endstone_utility
@@ -12,6 +14,8 @@ WHEEL_PREFIX = "endstone_utility-"
 PLUGINS_DIR = os.path.join(os.getcwd(), "plugins")
 PURPLE = "\033[35m"
 RESET = "\033[0m"
+CHECK_INTERVAL = 300
+_BACKGROUND_STARTED = False
 
 
 def _latest_release():
@@ -86,3 +90,17 @@ def run_auto_update():
         )
     except Exception as error:
         print(PURPLE + "[Utility] Mise a jour ignoree : " + str(error) + RESET, flush=True)
+
+
+def start_background_updater():
+    global _BACKGROUND_STARTED
+    if _BACKGROUND_STARTED:
+        return
+    _BACKGROUND_STARTED = True
+
+    def loop():
+        while True:
+            time.sleep(CHECK_INTERVAL)
+            run_auto_update()
+
+    threading.Thread(target=loop, daemon=True, name="utility-updater").start()
