@@ -12,7 +12,6 @@ Le plugin vérifie la dernière release stable GitHub :
 
 - au démarrage ;
 - à l'arrêt du serveur ;
-- toutes les 5 minutes en arrière-plan.
 
 Lorsqu'une version plus récente est disponible, le wheel est téléchargé dans `plugins/`, l'ancienne installation est supprimée, puis la nouvelle version est appliquée au redémarrage suivant. Les préreleases et versions bêta sont ignorées.
 
