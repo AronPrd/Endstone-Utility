@@ -1,6 +1,6 @@
 # Endstone-Utility
 
-Plugin utilitaire pour serveur Endstone regroupant spawn, warps, alias/SVS et régions.
+Plugin utilitaire pour serveur Endstone.
 
 ## Installation
 
