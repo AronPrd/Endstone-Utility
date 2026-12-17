@@ -1,4 +1,3 @@
-import atexit
 import glob
 import json
 import os
@@ -78,11 +77,11 @@ def run_auto_update():
                 os.remove(old)
         os.replace(temp, target)
 
-        atexit.register(_cleanup_old_install)
+        _cleanup_old_install()
 
         print(
             PURPLE + "[Utility] Mise a jour telechargee : " + asset["name"]
-            + " (ancienne installation nettoyee a l'arret, redemarre deux fois)" + RESET,
+            + " (redemarre le serveur une fois)" + RESET,
             flush=True,
         )
     except Exception as error:

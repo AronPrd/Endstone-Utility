@@ -16,7 +16,7 @@ from endstone_utility.spawn import SpawnPlugin
 from endstone_utility.aliases import OmniAliasPlugin
 from endstone_utility.regions import RegionsPlugin
 
-__version__ = "1.1.2"
+__version__ = "1.1.3"
 
 YELLOW = "\033[33m"
 GREEN = "\033[32m"
@@ -88,6 +88,8 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
         except Exception as exc:
             self.logger.error(f"{RED}[Utility] Erreur a la desactivation: {exc}{RESET}")
             return
+
+        run_auto_update()
         self.logger.info(f"{ORANGE}[Utility] Desactive (v{__version__}).{RESET}")
 
     def on_command(self, sender, command, args) -> bool:
