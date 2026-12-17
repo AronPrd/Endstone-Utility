@@ -16,7 +16,7 @@ from endstone_utility.spawn import SpawnPlugin
 from endstone_utility.aliases import OmniAliasPlugin
 from endstone_utility.regions import RegionsPlugin
 
-__version__ = "1.1.7"
+__version__ = "1.1.8"
 
 YELLOW = "\033[33m"
 GREEN = "\033[32m"
@@ -105,6 +105,8 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
 
     @staticmethod
     def _safe_call(module_name, function, self_obj, event):
+        if function is None:
+            return
         try:
             function(self_obj, event)
         except Exception as exc:
@@ -112,26 +114,26 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
 
     @event_handler
     def on_block_break(self, event: BlockBreakEvent) -> None:
-        self._safe_call("aliases.on_block_break", OmniAliasPlugin.on_block_break, self, event)
-        self._safe_call("regions.on_block_break", RegionsPlugin.on_block_break, self, event)
+        self._safe_call("aliases.on_block_break", getattr(OmniAliasPlugin, "on_block_break", None), self, event)
+        self._safe_call("regions.on_block_break", getattr(RegionsPlugin, "on_block_break", None), self, event)
 
     @event_handler
     def on_player_command(self, event: PlayerCommandEvent) -> None:
-        self._safe_call("aliases.on_player_command", OmniAliasPlugin.on_player_command, self, event)
-        self._safe_call("regions.on_player_command", RegionsPlugin.on_player_command, self, event)
+        self._safe_call("aliases.on_player_command", getattr(OmniAliasPlugin, "on_player_command", None), self, event)
+        self._safe_call("regions.on_player_command", getattr(RegionsPlugin, "on_player_command", None), self, event)
 
     @event_handler
     def on_player_interact(self, event: PlayerInteractEvent) -> None:
-        self._safe_call("pads.on_player_interact", PadLeviPlugin.on_player_interact, self, event)
-        self._safe_call("aliases.on_player_interact", OmniAliasPlugin.on_player_interact, self, event)
-        self._safe_call("regions.on_player_interact", RegionsPlugin.on_player_interact, self, event)
+        self._safe_call("pads.on_player_interact", getattr(PadLeviPlugin, "on_player_interact", None), self, event)
+        self._safe_call("aliases.on_player_interact", getattr(OmniAliasPlugin, "on_player_interact", None), self, event)
+        self._safe_call("regions.on_player_interact", getattr(RegionsPlugin, "on_player_interact", None), self, event)
 
     @event_handler
     def on_player_join(self, event: PlayerJoinEvent) -> None:
-        self._safe_call("spawn.on_player_join", SpawnPlugin.on_player_join, self, event)
-        self._safe_call("regions.on_player_join", RegionsPlugin.on_player_join, self, event)
+        self._safe_call("spawn.on_player_join", getattr(SpawnPlugin, "on_player_join", None), self, event)
+        self._safe_call("regions.on_player_join", getattr(RegionsPlugin, "on_player_join", None), self, event)
 
     @event_handler
     def on_player_move(self, event: PlayerMoveEvent) -> None:
-        self._safe_call("pads.on_player_move", PadLeviPlugin.on_player_move, self, event)
-        self._safe_call("regions.on_player_move", RegionsPlugin.on_player_move, self, event)
+        self._safe_call("pads.on_player_move", getattr(PadLeviPlugin, "on_player_move", None), self, event)
+        self._safe_call("regions.on_player_move", getattr(RegionsPlugin, "on_player_move", None), self, event)
