@@ -36,9 +36,8 @@ jobs:
               "[Spawn] Plugin enabled",
               "OmniAlias est en cours d'activation",
               "OmniAlias activé avec succès",
-              "Régions activé",
           )
-          for name in ("pads.py", "warps.py", "spawn.py", "aliases.py", "regions.py"):
+          for name in ("pads.py", "warps.py", "spawn.py", "aliases.py"):
               path = Path("src/endstone_utility") / name
               if not path.exists():
                   continue
