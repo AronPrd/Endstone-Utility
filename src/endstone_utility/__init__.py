@@ -16,7 +16,7 @@ from endstone_utility.spawn import SpawnPlugin
 from endstone_utility.aliases import OmniAliasPlugin
 from endstone_utility.regions import RegionsPlugin
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"
 
 YELLOW = "\033[33m"
 GREEN = "\033[32m"
@@ -31,17 +31,6 @@ _BASE_CLASSES = (
     OmniAliasPlugin,
     RegionsPlugin,
 )
-
-
-class _QuietLogger:
-    def __init__(self, inner):
-        self._inner = inner
-
-    def info(self, *args, **kwargs):
-        return None
-
-    def __getattr__(self, name):
-        return getattr(self._inner, name)
 
 
 class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, RegionsPlugin):
@@ -74,24 +63,18 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
         self.signs_path = str(self.data_folder / "aliases" / "signs.json")
 
         real_register_events = self.register_events
-        real_logger = self.logger
         self.register_events = lambda *args, **kwargs: None
         try:
-            try:
-                self.logger = _QuietLogger(real_logger)
-            except Exception:
-                pass
             for cls in _BASE_CLASSES:
                 handler = getattr(cls, "on_enable", None)
                 if handler is not None:
                     handler(self)
         except Exception as exc:
-            self.logger = real_logger
-            real_logger.error(f"{RED}[Utility] Echec de l'activation: {exc}{RESET}")
+            self.register_events = real_register_events
+            self.logger.error(f"{RED}[Utility] Echec de l'activation: {exc}{RESET}")
             raise
         finally:
             self.register_events = real_register_events
-            self.logger = real_logger
 
         self.register_events(self)
         self.logger.info(f"{GREEN}[Utility] Active avec succes (v{__version__}).{RESET}")

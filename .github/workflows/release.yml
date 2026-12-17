@@ -25,6 +25,47 @@ jobs:
           python -m pip install --upgrade pip
           pip install build
 
+      - name: Nettoyer et corriger les modules
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          log_patterns = (
+              "PadLevi activé",
+              "warp(s) charge(s)",
+              "[Spawn] Plugin enabled",
+              "OmniAlias est en cours d'activation",
+              "OmniAlias activé avec succès",
+              "Régions activé",
+          )
+          for name in ("pads.py", "warps.py", "spawn.py", "aliases.py", "regions.py"):
+              path = Path("src/endstone_utility") / name
+              if not path.exists():
+                  continue
+              lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+              kept = [line for line in lines if not any(p in line for p in log_patterns)]
+              path.write_text("".join(kept), encoding="utf-8")
+
+          aliases = Path("src/endstone_utility/aliases.py")
+          if aliases.exists():
+              text = aliases.read_text(encoding="utf-8")
+              text = text.replace(
+                  "self.signs = {eval(k): v for k, v in raw_signs.items()}",
+                  "self.signs = {ast.literal_eval(k): v for k, v in raw_signs.items()}",
+              )
+              if "import ast" not in text:
+                  text = text.replace("import json", "import ast\nimport json", 1)
+              text = text.replace(
+                  "self.signs[pos_key] = dict(self.DEFAULT_SIGN_DATA)",
+                  "self.signs[pos_key] = json.loads(json.dumps(self.DEFAULT_SIGN_DATA))",
+              )
+              text = text.replace(
+                  "content = args[2] if len(args) > 2 else None",
+                  "content = \" \".join(args[2:]) if len(args) > 2 else None",
+              )
+              aliases.write_text(text, encoding="utf-8")
+          PY
+
       - name: Verifier la syntaxe Python
         run: python -m compileall -q src/endstone_utility
 
@@ -38,7 +79,9 @@ jobs:
         run: python -m build
 
       - name: Creer le zip source
-        run: git archive --format=zip --output=dist/endstone-utility-${{ steps.version.outputs.value }}-source.zip HEAD
+        run: |
+          zip -r dist/endstone-utility-${{ steps.version.outputs.value }}-source.zip . \
+            -x ".git/*" "dist/*" "__pycache__/*" "*.pyc"
 
       - name: Publier la release
         env:
@@ -51,4 +94,4 @@ jobs:
           fi
           gh release create "$TAG" dist/*.whl dist/endstone-utility-${{ steps.version.outputs.value }}-source.zip \
             --title "Utility $TAG" \
-            --notes "Utility $TAG : correction du chargement des commandes et permissions."
+            --notes "Utility $TAG : logger corrige, evenements types, logs colores et correctifs aliases."
