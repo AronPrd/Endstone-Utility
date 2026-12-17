@@ -26,7 +26,7 @@ class SpawnConfig:
             self.spawn_enabled = bool(data.get("enabled", True))
             self.spawn_data = data.get("spawn")
         except (OSError, ValueError, TypeError) as exc:
-            self.plugin.logger.warning("Spawn: lecture impossible: %s", exc)
+            self.plugin.logger.warning(f"Spawn: lecture impossible: {exc}")
             self.spawn_enabled = True
             self.spawn_data = None
 
@@ -41,7 +41,7 @@ class SpawnConfig:
                     ensure_ascii=False,
                 )
         except OSError as exc:
-            self.plugin.logger.error("Spawn: sauvegarde impossible: %s", exc)
+            self.plugin.logger.error(f"Spawn: sauvegarde impossible: {exc}")
 
     def set_spawn(self, location):
         self.spawn_data = {
