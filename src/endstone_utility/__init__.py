@@ -9,7 +9,7 @@ from endstone_utility.spawn import SpawnPlugin
 from endstone_utility.aliases import OmniAliasPlugin
 from endstone_utility.regions import RegionsPlugin
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 _BASE_CLASSES = (
     PadLeviPlugin,
@@ -29,8 +29,8 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
     commands = {}
     permissions = {}
     for _cls in _BASE_CLASSES:
-        commands.update(getattr(_cls, "commands", {}))
-        permissions.update(getattr(_cls, "permissions", {}))
+        commands.update(getattr(_cls, "commands", None) or {})
+        permissions.update(getattr(_cls, "permissions", None) or {})
 
     def on_load(self) -> None:
         run_auto_update()
@@ -72,7 +72,7 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
 
     def on_command(self, sender, command, args) -> bool:
         for cls in _BASE_CLASSES:
-            commands = getattr(cls, "commands", {})
+            commands = getattr(cls, "commands", None) or {}
             if command.name not in commands:
                 continue
             handler = getattr(cls, "on_command", None)
