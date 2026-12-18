@@ -68,7 +68,7 @@ def run_auto_update():
         tag = str(release.get("tag_name", "")).lstrip("v")
         current = endstone_utility.__version__
         if _version_tuple(tag) <= _version_tuple(current):
-            print(PURPLE + "[Utility] Deja a jour (v" + current + ")" + RESET, flush=True)
+            print(PURPLE + "[Utility] Up to date (v" + current + ")" + RESET, flush=True)
             return
 
         asset = next(
@@ -76,7 +76,7 @@ def run_auto_update():
             None,
         )
         if asset is None:
-            print(PURPLE + "[Utility] Aucun .whl dans la derniere release" + RESET, flush=True)
+            print(PURPLE + "[Utility] No .whl found in the latest release" + RESET, flush=True)
             return
 
         os.makedirs(PLUGINS_DIR, exist_ok=True)
@@ -96,9 +96,9 @@ def run_auto_update():
         _cleanup_old_install()
 
         print(
-            PURPLE + "[Utility] Mise a jour telechargee : " + asset["name"]
-            + " (redemarre le serveur une fois)" + RESET,
+            PURPLE + "[Utility] Update downloaded: " + asset["name"]
+            + " (restart the server once)" + RESET,
             flush=True,
         )
     except Exception as error:
-        print(PURPLE + "[Utility] Mise a jour ignoree : " + str(error) + RESET, flush=True)
+        print(PURPLE + "[Utility] Update skipped: " + str(error) + RESET, flush=True)

@@ -1,4 +1,4 @@
-"""Configuration du module Spawn, compatible avec l'ancien spawn_plugin.py."""
+"""Spawn module configuration, compatible with the legacy spawn_plugin.py."""
 
 import json
 from pathlib import Path
@@ -26,7 +26,7 @@ class SpawnConfig:
             self.spawn_enabled = bool(data.get("enabled", True))
             self.spawn_data = data.get("spawn")
         except (OSError, ValueError, TypeError) as exc:
-            self.plugin.logger.warning(f"Spawn: lecture impossible: {exc}")
+            self.plugin.logger.warning(f"Spawn: could not read config: {exc}")
             self.spawn_enabled = True
             self.spawn_data = None
 
@@ -41,7 +41,7 @@ class SpawnConfig:
                     ensure_ascii=False,
                 )
         except OSError as exc:
-            self.plugin.logger.error(f"Spawn: sauvegarde impossible: {exc}")
+            self.plugin.logger.error(f"Spawn: could not save config: {exc}")
 
     def set_spawn(self, location):
         self.spawn_data = {

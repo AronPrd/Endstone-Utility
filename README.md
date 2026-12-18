@@ -1,127 +1,127 @@
 # Endstone-Utility
 
-Plugin utilitaire pour serveur Endstone.
+Utility plugin for Endstone servers.
 
 ## Installation
 
-Placez le fichier `endstone_utility-X.Y.Z-py3-none-any.whl` dans le dossier `plugins/` du serveur, puis redémarrez.
+Drop `endstone_utility-X.Y.Z-py3-none-any.whl` into the server's `plugins/` folder, then restart.
 
 ## Auto-update
 
-Le plugin vérifie la dernière release stable GitHub :
+The plugin checks the latest stable GitHub release:
 
-- au démarrage ;
-- à l'arrêt du serveur ;
+- on startup;
+- on server shutdown.
 
-Lorsqu'une version plus récente est disponible, le wheel est téléchargé dans `plugins/`, l'ancienne installation est supprimée, puis la nouvelle version est appliquée au redémarrage suivant. Les préreleases et versions bêta sont ignorées.
+When a newer version is available, the wheel is downloaded to `plugins/`, the previous installation is removed and the new version is installed. Restart the server to apply it. Pre-releases and beta versions are ignored.
 
-## Commandes
+## Commands
 
 ### Spawn
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `/spawn` | Se téléporte au spawn |
-| `/setspawn` | Définit le spawn à la position actuelle (OP) |
-| `/spawnon` | Active le spawn (OP) |
-| `/spawnoff` | Désactive le spawn (OP) |
+| `/spawn` | Teleport to spawn |
+| `/setspawn` | Set spawn to your current position (OP) |
+| `/spawnon` | Enable spawn (OP) |
+| `/spawnoff` | Disable spawn (OP) |
 
-Les joueurs sont téléportés au spawn à leur arrivée et leur point de réapparition est mis à jour. Permission : `spawn.admin`.
+Players are teleported to spawn on join and their respawn point is updated. Permission: `spawn.admin`.
 
 ### Warps
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `/warp` ou `/warps` | Ouvre le menu des warps |
-| `/warp add <nom> [x y z] [true\|false]` | Crée un warp à la position actuelle ou aux coordonnées données |
-| `/warp delete <nom>` | Supprime un warp (alias : `del`, `remove`) |
-| `/warp list` | Liste les warps visibles |
-| `/warp tp <nom>` | Se téléporte vers un warp (alias : `goto`) |
+| `/warp` or `/warps` | Open the warp menu |
+| `/warp add <name> [x y z] [true\|false]` | Create a warp at your position or at the given coordinates |
+| `/warp delete <name>` | Delete a warp (aliases: `del`, `remove`) |
+| `/warp list` | List visible warps |
+| `/warp tp <name>` | Teleport to a warp (alias: `goto`) |
 
-Le menu permet de se téléporter, créer, renommer, déplacer, changer la visibilité ou supprimer un warp. Noms autorisés : lettres, chiffres, `_` et `-`, 32 caractères maximum.
+The menu lets you teleport, create, rename, move, change visibility or delete a warp. Allowed names: letters, digits, `_` and `-`, 32 characters max.
 
-Permissions : `warps.command.warp`, `warps.command.add`, `warps.command.delete`, `warps.command.edit`, `warps.bypass_visibility`.
+Permissions: `warps.command.warp`, `warps.command.add`, `warps.command.delete`, `warps.command.edit`, `warps.bypass_visibility`.
 
-### Alias
+### Aliases
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `/sa list` | Liste les alias |
-| `/sa create <nom> <commande>` | Crée un alias ; préfixe `*` pour le rendre public |
-| `/sa delete <nom>` | Supprime un alias |
-| `/sa rename <ancien> <nouveau>` | Renomme un alias |
-| `/sa info <nom>` | Affiche la configuration |
-| `/sa setting <nom> <réglage> <valeur>` | Modifie un réglage |
+| `/sa list` | List aliases |
+| `/sa create <name> <command>` | Create an alias; prefix `*` to make it public |
+| `/sa delete <name>` | Delete an alias |
+| `/sa rename <old> <new>` | Rename an alias |
+| `/sa info <name>` | Show the configuration |
+| `/sa setting <name> <setting> <value>` | Change a setting |
 
-Réglages : `price`, `setbank`, `priceitems`, `permission`, `grant`, `revoke`, `errormsg`, `customerrormsg`, `globalcooldown`, `cooldown`, `setpricexp`, `executor`.
+Settings: `price`, `setbank`, `priceitems`, `permission`, `grant`, `revoke`, `errormsg`, `customerrormsg`, `globalcooldown`, `cooldown`, `setpricexp`, `executor`.
 
-Les alias peuvent exécuter plusieurs commandes et facturer en argent, items ou XP.
+Aliases can run multiple commands and charge money, items or XP.
 
-### Panneaux SVS
+### SVS panels
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `/svs add <cmd>` | Ajoute une commande au panneau cliqué |
-| `/svs delete <ligne>` | Supprime une ligne |
-| `/svs edit <ligne> <cmd>` | Modifie une ligne |
-| `/svs remove` | Supprime la configuration du panneau |
-| `/svs setprice <prix>` | Coût en monnaie |
-| `/svs setbank <banque>` | Scoreboard utilisé |
-| `/svs setpriceitems [item:montant]` | Coût en items |
-| `/svs setpriceexp <xp>` | Coût en XP |
-| `/svs setcooldown <sec>` | Cooldown personnel |
-| `/svs setglobalcooldown <sec>` | Cooldown global |
-| `/svs setpermission <perm>` | Restriction par permission |
-| `/svs copy` | Copie une configuration vers un autre panneau |
-| `/svs info` | Affiche les commandes d'un panneau |
-| `/svs list` | Liste les panneaux SVS |
+| `/svs add <cmd>` | Add a command to the clicked panel |
+| `/svs delete <line>` | Delete a line |
+| `/svs edit <line> <cmd>` | Edit a line |
+| `/svs remove` | Delete the panel configuration |
+| `/svs setprice <price>` | Cost in currency |
+| `/svs setbank <bank>` | Scoreboard used |
+| `/svs setpriceitems [item:amount]` | Cost in items |
+| `/svs setpriceexp <xp>` | Cost in XP |
+| `/svs setcooldown <sec>` | Personal cooldown |
+| `/svs setglobalcooldown <sec>` | Global cooldown |
+| `/svs setpermission <perm>` | Permission restriction |
+| `/svs copy` | Copy a configuration to another panel |
+| `/svs info` | Show a panel's commands |
+| `/svs list` | List SVS panels |
 
-Un OP avec l'outil `omniworlds:outil_admin` accède au menu admin. Accroupi, il peut casser un panneau pour réinitialiser sa configuration.
+An OP holding the `omniworlds:outil_admin` tool opens the admin menu. While sneaking, they can break a panel to reset its configuration.
 
 ### Messages
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `/js <message>` | Message général |
-| `/jp <joueur> <message>` | Message direct |
-| `/jg <tag> <message>` | Message aux joueurs ayant un tag |
+| `/js <message>` | General message |
+| `/jp <player> <message>` | Direct message |
+| `/jg <tag> <message>` | Message to players with a tag |
 
-### Régions
+### Regions
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `/rg set 1` / `/rg set 2` | Définit les positions de sélection |
-| `/rg set <nom>` | Crée une région depuis la sélection |
-| `/rg set <nom> <x1> <y1> <z1> <x2> <y2> <z2>` | Crée une région avec coordonnées (`~` accepté) |
-| `/rg list` | Régions chevauchant la sélection |
-| `/rg l` | Régions à la position actuelle |
-| `/rg delete <nom>` | Supprime une région |
-| `/rg config <nom>` | Affiche la configuration |
-| `/rg config <nom> add <flags...>` | Active des flags |
-| `/rg config <nom> delete <flags...>` | Désactive des flags |
-| `/rg config <nom> copy` / `paste` | Copie ou colle la configuration |
-| `/rg priority <nom> <valeur>` | Définit la priorité |
-| `/rg menu` | Ouvre le menu interactif |
+| `/rg set 1` / `/rg set 2` | Set selection positions |
+| `/rg set <name>` | Create a region from the selection |
+| `/rg set <name> <x1> <y1> <z1> <x2> <y2> <z2>` | Create a region with coordinates (`~` accepted) |
+| `/rg list` | Regions overlapping the selection |
+| `/rg l` | Regions at your current position |
+| `/rg delete <name>` | Delete a region |
+| `/rg config <name>` | Show the configuration |
+| `/rg config <name> add <flags...>` | Enable flags |
+| `/rg config <name> delete <flags...>` | Disable flags |
+| `/rg config <name> copy` / `paste` | Copy or paste the configuration |
+| `/rg priority <name> <value>` | Set the priority |
+| `/rg menu` | Open the interactive menu |
 
-Flags disponibles :
+Available flags:
 
-- Anti-grief : `block-break`, `block-place`, `tnt-explosion`, `fire-spread`, `liquid-flow`
-- Combats : `pvp`, `pve`, `damage-entities`, `fall-damage`, `environmental-damage`, `invincibility`, `no-hunger`
-- Interactions : `use-doors`, `use-containers`, `use-redstone`, `use-items`, `interact-entities`, `use-commands`
-- Inventaire : `item-drop`, `death-drops`
-- Mobilité : `mob-spawning`, `entry`, `exit`, `use-enderpearl`
+- Anti-grief: `block-break`, `block-place`, `tnt-explosion`, `fire-spread`, `liquid-flow`
+- Combat: `pvp`, `pve`, `damage-entities`, `fall-damage`, `environmental-damage`, `invincibility`, `no-hunger`
+- Interactions: `use-doors`, `use-containers`, `use-redstone`, `use-items`, `interact-entities`, `use-commands`
+- Inventory: `item-drop`, `death-drops`
+- Mobility: `mob-spawning`, `entry`, `exit`, `use-enderpearl`
 
-Permission : `regions.command`.
+Permission: `regions.command`.
 
-### Pads de lévitation
+### Levitation pads
 
-Aucune commande : le pad utilise le bloc `omniworlds:pad_levi`.
+No command: the pad uses the `omniworlds:pad_levi` block.
 
-- Marcher sur le pad applique un effet.
-- Un OP fait un clic droit sur le pad pour ouvrir la configuration.
-- Effets : lévitation, saut amélioré, vitesse, chute ralentie, résistance, force, invisibilité, vision nocturne, régénération, résistance au feu, respiration aquatique, faiblesse, lenteur, nausée, hâte, fatigue minière.
-- Durée en ticks et puissance réglables.
+- Walking on the pad applies an effect.
+- An OP right-clicks the pad to open the configuration.
+- Effects: levitation, jump boost, speed, slow falling, resistance, strength, invisibility, night vision, regeneration, fire resistance, water breathing, weakness, slowness, nausea, haste, mining fatigue.
+- Duration in ticks and power are configurable.
 
 ## Release
 
-Pousser un tag `vX.Y.Z` déclenche le build et la publication du wheel via GitHub Actions.
+Pushing to `main` triggers the build and publishes the wheel through GitHub Actions.
