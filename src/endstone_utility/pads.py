@@ -17,24 +17,24 @@ DEFAULT_EFFECT = "levitation"
 DEFAULT_DURATION_TICKS = 10
 DEFAULT_POWER = 1
 
-# (identifiant utilisé par la commande /effect, libellé affiché dans le menu)
+# (identifier used by /effect, label shown in the menu)
 EFFECTS: list[tuple[str, str]] = [
-    ("levitation", "Lévitation"),
-    ("jump_boost", "Saut amélioré"),
-    ("speed", "Vitesse"),
-    ("slow_falling", "Chute ralentie"),
-    ("resistance", "Résistance"),
-    ("strength", "Force"),
-    ("invisibility", "Invisibilité"),
-    ("night_vision", "Vision nocturne"),
-    ("regeneration", "Régénération"),
-    ("fire_resistance", "Résistance au feu"),
-    ("water_breathing", "Respiration aquatique"),
-    ("weakness", "Faiblesse"),
-    ("slowness", "Lenteur"),
-    ("nausea", "Nausée"),
-    ("haste", "Hâte"),
-    ("mining_fatigue", "Fatigue minière"),
+    ("levitation", "Levitation"),
+    ("jump_boost", "Jump Boost"),
+    ("speed", "Speed"),
+    ("slow_falling", "Slow Falling"),
+    ("resistance", "Resistance"),
+    ("strength", "Strength"),
+    ("invisibility", "Invisibility"),
+    ("night_vision", "Night Vision"),
+    ("regeneration", "Regeneration"),
+    ("fire_resistance", "Fire Resistance"),
+    ("water_breathing", "Water Breathing"),
+    ("weakness", "Weakness"),
+    ("slowness", "Slowness"),
+    ("nausea", "Nausea"),
+    ("haste", "Haste"),
+    ("mining_fatigue", "Mining Fatigue"),
 ]
 EFFECT_IDS = [e[0] for e in EFFECTS]
 EFFECT_LABELS = [e[1] for e in EFFECTS]
@@ -45,24 +45,23 @@ def _pad_key(dimension_name: str, x: int, y: int, z: int) -> str:
 
 
 class PadLeviPlugin(Plugin):
-    api_version = "0.11"  # ajuste selon ta version installée (pip show endstone)
+    api_version = "0.11"  # adjust to your installed version (pip show endstone)
 
     def on_enable(self) -> None:
         self.data_folder.mkdir(parents=True, exist_ok=True)
         self._config_path: Path = self.data_folder / CONFIG_FILE_NAME
         self.pads: dict[str, dict] = {}
 
-        # Empêche les rebonds/déclenchements multiples pour un même joueur
-        # (PlayerMoveEvent peut se déclencher plusieurs fois pour un seul atterrissage)
+        # Prevents repeated triggers for the same player
+        # (PlayerMoveEvent can fire several times for a single landing)
         self._on_cooldown: set[str] = set()
 
-        # Empêche l'ouverture de plusieurs formulaires de config empilés
-        # (PlayerInteractEvent peut se déclencher plusieurs fois pour un seul clic droit)
+        # Prevents stacking several config forms for one player
+        # (PlayerInteractEvent can fire several times for a single right-click)
         self._open_forms: set[str] = set()
 
-        # Sender "silencieux" : exécute les commandes /effect sans rien
-        # afficher dans la console (le retour de commande est intercepté
-        # et simplement ignoré au lieu d'être loggé).
+        # "Quiet" sender: runs /effect commands without printing anything
+        # to the console (the command output is intercepted and ignored).
         self._quiet_sender = CommandSenderWrapper(
             sender=self.server.command_sender,
             on_message=lambda message: None,
@@ -71,13 +70,13 @@ class PadLeviPlugin(Plugin):
 
         self._load_pads()
         self.register_events(self)
-        self.logger.info("PadLevi activé.")
+        self.logger.info("PadLevi enabled.")
 
     def on_disable(self) -> None:
         self._save_pads()
 
     # ------------------------------------------------------------------
-    # Persistance (un fichier JSON dans le dossier de données du plugin)
+    # Persistence (one JSON file in the plugin data folder)
     # ------------------------------------------------------------------
     def _load_pads(self) -> None:
         if self._config_path.exists():
@@ -85,7 +84,7 @@ class PadLeviPlugin(Plugin):
                 with self._config_path.open("r", encoding="utf-8") as f:
                     self.pads = json.load(f)
             except (json.JSONDecodeError, OSError) as exc:
-                self.logger.warning(f"Impossible de lire {CONFIG_FILE_NAME}: {exc}")
+                self.logger.warning(f"Could not read {CONFIG_FILE_NAME}: {exc}")
                 self.pads = {}
 
     def _save_pads(self) -> None:
@@ -93,7 +92,7 @@ class PadLeviPlugin(Plugin):
             with self._config_path.open("w", encoding="utf-8") as f:
                 json.dump(self.pads, f, indent=2, ensure_ascii=False)
         except OSError as exc:
-            self.logger.warning(f"Impossible d'écrire {CONFIG_FILE_NAME}: {exc}")
+            self.logger.warning(f"Could not write {CONFIG_FILE_NAME}: {exc}")
 
     def _get_pad_config(self, key: str) -> dict:
         return self.pads.get(
@@ -106,7 +105,7 @@ class PadLeviPlugin(Plugin):
         )
 
     # ------------------------------------------------------------------
-    # Détection : le joueur marche sur un pad
+    # Detection: the player walks on a pad
     # ------------------------------------------------------------------
     @event_handler
     def on_player_move(self, event: PlayerMoveEvent) -> None:
@@ -116,10 +115,10 @@ class PadLeviPlugin(Plugin):
         below = to.dimension.get_block_at(to.block_x, to.block_y - 1, to.block_z)
 
         if below.type != PAD_IDENTIFIER:
-            return  # le joueur n'est pas sur un pad, rien à faire
+            return  # the player is not on a pad, nothing to do
 
         if name in self._on_cooldown:
-            return  # déclenchement récent encore actif, on ignore les rebonds
+            return  # a recent trigger is still active, ignore bounces
 
         key = _pad_key(to.dimension.name, below.x, below.y, below.z)
         self._trigger_pad(player, key)
@@ -129,15 +128,15 @@ class PadLeviPlugin(Plugin):
         effect = cfg["effect"]
         duration_ticks = max(1, int(cfg["duration"]))
         power = max(1, int(cfg["power"]))
-        amplifier = power - 1  # "puissance 1" affichée = amplificateur 0
+        amplifier = power - 1  # displayed "power 1" means amplifier 0
 
         name = player.name
 
-        # Empêche tout re-déclenchement (rebond) tant que l'effet est actif
+        # Prevent any re-trigger (bounce) while the effect is active
         self._on_cooldown.add(name)
 
-        # Durée large en arrière-plan (en secondes), particules cachées (true).
-        # On retire l'effet nous-mêmes exactement au bon tick juste après.
+        # Long duration in the background (seconds), hidden particles (true).
+        # The effect is removed manually at the exact tick right after.
         base_seconds = max(30, (duration_ticks // 20) + 2)
         self.server.dispatch_command(
             self._quiet_sender,
@@ -155,7 +154,7 @@ class PadLeviPlugin(Plugin):
         self.server.scheduler.run_task(self, _clear, delay=duration_ticks)
 
     # ------------------------------------------------------------------
-    # Clic droit : ouvre le menu de configuration (réservé aux opérateurs)
+    # Right-click: open the configuration menu (operators only)
     # ------------------------------------------------------------------
     @event_handler
     def on_player_interact(self, event: PlayerInteractEvent) -> None:
@@ -175,7 +174,7 @@ class PadLeviPlugin(Plugin):
         event.cancel()
 
         if player.name in self._open_forms:
-            return  # un formulaire est déjà ouvert pour ce joueur, on ignore ce clic supplémentaire
+            return  # a form is already open for this player, ignore the extra click
 
         key = _pad_key(block.dimension.name, block.x, block.y, block.z)
         self._open_config_form(player, key)
@@ -198,36 +197,36 @@ class PadLeviPlugin(Plugin):
                 duration = max(1, int(str(data[1]).strip()))
                 power = max(1, int(str(data[2]).strip()))
             except (ValueError, IndexError, TypeError, KeyError):
-                p.send_message("§cValeurs invalides, configuration inchangée.")
+                p.send_message("§cInvalid values, configuration unchanged.")
                 return
 
             self.pads[key] = {"effect": effect, "duration": duration, "power": power}
             self._save_pads()
             p.send_message(
-                f"§aPad configuré : §f{effect} §7(puissance {power}, {duration} ticks avant nettoyage)"
+                f"§aPad configured: §f{effect} §7(power {power}, {duration} ticks before cleanup)"
             )
 
         def on_close(p) -> None:
             self._open_forms.discard(name)
 
         form = ModalForm(
-            title="Configuration du pad de lévitation",
+            title="Levitation pad configuration",
             controls=[
                 Dropdown(
-                    label="Effet",
+                    label="Effect",
                     options=EFFECT_LABELS,
                     default_index=default_index,
                 ),
                 TextInput(
-                    label="Durée avant nettoyage (en ticks, 20 = 1 seconde)",
+                    label="Duration before cleanup (ticks, 20 = 1 second)",
                     default_value=str(cfg["duration"]),
                 ),
                 TextInput(
-                    label="Puissance de l'effet (niveau, 1 = le plus faible)",
+                    label="Effect power (level, 1 = weakest)",
                     default_value=str(cfg["power"]),
                 ),
             ],
-            submit_button="Enregistrer",
+            submit_button="Save",
             on_submit=on_submit,
             on_close=on_close,
         )
