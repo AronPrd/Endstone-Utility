@@ -1,4 +1,4 @@
-"""Utility - plugin unique regroupant Pads, Warps, Spawn, Alias/SVS et Regions."""
+"""Utility - single plugin bundling Pads, Warps, Spawn, Alias/SVS and Regions."""
 
 from endstone.event import (
     BlockBreakEvent,
@@ -37,7 +37,7 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
     name = "Utility"
     version = __version__
     api_version = "0.11"
-    description = "Plugin utilitaire complet : pads, warps, spawn, alias/SVS et regions."
+    description = "Complete utility plugin: pads, warps, spawn, alias/SVS and regions."
 
     commands = {}
     permissions = {}
@@ -53,10 +53,10 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
                 try:
                     handler(self)
                 except Exception as exc:
-                    self.logger.warning(f"{RED}[Utility] Erreur on_load {cls.__name__}: {exc}{RESET}")
+                    self.logger.warning(f"{RED}[Utility] on_load error {cls.__name__}: {exc}{RESET}")
 
     def on_enable(self) -> None:
-        self.logger.info(f"{YELLOW}[Utility] Activation de Utility v{__version__}...{RESET}")
+        self.logger.info(f"{YELLOW}[Utility] Enabling Utility v{__version__}...{RESET}")
 
         self.storage_folder = str(self.data_folder / "aliases")
         self.config_path = str(self.data_folder / "aliases" / "aliases.json")
@@ -71,13 +71,13 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
                     handler(self)
         except Exception as exc:
             self.register_events = real_register_events
-            self.logger.error(f"{RED}[Utility] Echec de l'activation: {exc}{RESET}")
+            self.logger.error(f"{RED}[Utility] Failed to enable: {exc}{RESET}")
             raise
         finally:
             self.register_events = real_register_events
 
         self.register_events(self)
-        self.logger.info(f"{GREEN}[Utility] Active avec succes (v{__version__}).{RESET}")
+        self.logger.info(f"{GREEN}[Utility] Enabled successfully (v{__version__}).{RESET}")
 
     def on_disable(self) -> None:
         try:
@@ -86,11 +86,11 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
                 if handler is not None:
                     handler(self)
         except Exception as exc:
-            self.logger.error(f"{RED}[Utility] Erreur a la desactivation: {exc}{RESET}")
+            self.logger.error(f"{RED}[Utility] Error while disabling: {exc}{RESET}")
             return
 
         run_auto_update()
-        self.logger.info(f"{ORANGE}[Utility] Desactive (v{__version__}).{RESET}")
+        self.logger.info(f"{ORANGE}[Utility] Disabled (v{__version__}).{RESET}")
 
     def on_command(self, sender, command, args) -> bool:
         for cls in _BASE_CLASSES:
@@ -109,7 +109,7 @@ class UtilityPlugin(PadLeviPlugin, WarpsPlugin, SpawnPlugin, OmniAliasPlugin, Re
         try:
             function(self_obj, event)
         except Exception as exc:
-            self_obj.logger.error(f"{RED}[Utility] Erreur {module_name}: {exc}{RESET}")
+            self_obj.logger.error(f"{RED}[Utility] {module_name} error: {exc}{RESET}")
 
     @event_handler
     def on_block_break(self, event: BlockBreakEvent) -> None:
