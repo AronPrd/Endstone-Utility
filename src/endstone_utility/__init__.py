@@ -16,7 +16,7 @@ from endstone_utility.spawn import SpawnPlugin
 from endstone_utility.aliases import OmniAliasPlugin
 from endstone_utility.regions import RegionsPlugin
 
-__version__ = "1.4.5"
+__version__ = "1.4.6"
 
 YELLOW = "\033[33m"
 GREEN = "\033[32m"
